@@ -1,0 +1,40 @@
+{
+  "name": "@na3san/r2",
+  "version": "0.1.0",
+  "description": "Cloudflare R2 client with zero dependencies: streaming, presigned URLs, resumable multipart uploads and stable error codes.",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "r2",
+    "cloudflare",
+    "s3",
+    "storage",
+    "object-storage",
+    "presign",
+    "multipart"
+  ],
+  "author": "Mr Na3san",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/r2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mr-na3san/r2/issues"
+  },
+  "homepage": "https://github.com/mr-na3san/r2#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

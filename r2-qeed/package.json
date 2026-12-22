@@ -1,0 +1,42 @@
+{
+  "name": "@na3san/r2-qeed",
+  "version": "0.1.0",
+  "description": "Qeed-backed key index and metadata cache for @na3san/r2.",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "r2",
+    "cloudflare",
+    "qeed",
+    "index",
+    "cache"
+  ],
+  "author": "Mr Na3san",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mr-na3san/r2.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mr-na3san/r2/issues"
+  },
+  "homepage": "https://github.com/mr-na3san/r2/tree/main/r2-qeed#readme",
+  "dependencies": {
+    "@na3san/qeed": "^0.32.3"
+  },
+  "peerDependencies": {
+    "@na3san/r2": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

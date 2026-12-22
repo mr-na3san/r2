@@ -1,0 +1,54 @@
+# @na3san/r2-qeed
+
+A Qeed-backed key index and metadata cache for [`@na3san/r2`](https://www.npmjs.com/package/@na3san/r2). Listing and `head` answer from a local Qeed database instead of calling R2.
+
+```bash
+npm install @na3san/r2 @na3san/qeed @na3san/r2-qeed
+```
+
+```js
+const { createR2 } = require('@na3san/r2');
+const Qeed = require('@na3san/qeed');
+const { createR2Qeed } = require('@na3san/r2-qeed');
+
+const r2 = createR2({
+  accountId: process.env.R2_ACCOUNT_ID,
+  accessKeyId: process.env.R2_ACCESS_KEY_ID,
+  secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+  bucket: 'my-bucket',
+  prefix: 'app'
+});
+
+const qeed = new Qeed('r2-index.sqlite');
+const index = createR2Qeed({ r2, qeed, namespace: 'files', headTtl: 60000 });
+```
+
+## Options
+
+| option | default | meaning |
+| --- | --- | --- |
+| `r2` | required | a client from `createR2` |
+| `qeed` | required | a Qeed handle |
+| `namespace` | `r2-index` | Qeed namespace holding the index |
+| `headTtl` | `60000` | milliseconds a cached `head` stays fresh |
+
+## Methods
+
+- `put(key, body, options)` uploads through `r2.put`, then records size, ETag, content type and metadata in the index.
+- `get(key, options)` passes straight through to `r2.get`.
+- `head(key, { fresh })` answers from the index while the entry is younger than `headTtl`, otherwise refreshes from R2. `fresh: true` always refreshes.
+- `refresh(key)` is `head` with `fresh: true`.
+- `delete(key)` deletes from R2 and drops the index entry.
+- `deleteMany(keys)` deletes in batches and drops the entries.
+- `copy(from, to)` and `move(from, to)` keep both sides of the index correct.
+- `list({ prefix, delimiter, cursor, maxKeys })` answers from Qeed. The cursor is an offset, so pages stay consistent as long as writes are not interleaved with reads.
+- `sync({ prefix })` walks the bucket with `r2.listAll` and reconciles the index: new keys are added, keys that no longer exist are dropped.
+- `stats({ prefix })` returns `{ keys, bytes }` from the index.
+
+## What it does not do
+
+The index only knows about writes that go through it. Objects written straight to the bucket, by another service or by `r2` directly, are invisible to `list` and `head` until `sync()` runs. Run `sync()` after any external writer, or send all writes through the index.
+
+## License
+
+MIT
