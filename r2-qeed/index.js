@@ -55,6 +55,18 @@ function entryFromHead(head) {
     return base + extra;
   }
 
+  function keyOptions(prefix) {
+    return prefix ? { prefix, namespace } : { namespace };
+  }
+
+  async function safeHead(name) {
+    try {
+      return await r2.head(name, { allowMissing: true });
+    } catch (error) {
+      return null;
+    }
+  }
+
   const index = { r2, qeed, namespace, headTtl };
 
   index.key = function key(name) {
@@ -68,7 +80,7 @@ function entryFromHead(head) {
   index.put = async function put(name, body, putOptions = {}) {
     const fullKey = r2.key(name);
     const stored = await r2.put(name, body, putOptions);
-    const head = await r2.head(name, { allowMissing: true });
+    const head = await safeHead(name);
     const entry = head
       ? entryFromHead(head)
       : {
@@ -119,7 +131,7 @@ function entryFromHead(head) {
   index.copy = async function copy(from, to, copyOptions = {}) {
     const targetKey = r2.key(to);
     const copied = await r2.copy(from, to, copyOptions);
-    const head = await r2.head(to, { allowMissing: true });
+    const head = await safeHead(to);
     const entry = head
       ? entryFromHead(head)
       : { key: targetKey, size: null, etag: copied.etag, contentType: null, lastModified: null, metadata: {}, checkedAt: 0 };
@@ -133,7 +145,7 @@ function entryFromHead(head) {
     const targetKey = r2.key(to);
     const moved = await r2.move(from, to, moveOptions);
     dropEntry(sourceKey);
-    const head = await r2.head(to, { allowMissing: true });
+    const head = await safeHead(to);
     const entry = head
       ? entryFromHead(head)
       : { key: targetKey, size: null, etag: moved.etag, contentType: null, lastModified: null, metadata: {}, checkedAt: 0 };
@@ -147,7 +159,7 @@ function entryFromHead(head) {
     const limit = listOptions.maxKeys || defaultMaxKeys;
     const offset = listOptions.cursor ? Number(listOptions.cursor) : 0;
     if (!Number.isInteger(offset) || offset < 0) throw fail('cursor must be a non-negative integer offset');
-    const page = qeed.keys({ prefix, limit: limit + 1, offset, namespace });
+    const page = qeed.keys({ ...keyOptions(prefix), limit: limit + 1, offset });
     const truncated = page.length > limit;
     const visible = truncated ? page.slice(0, limit) : page;
     const keys = visible.map((key) => {
@@ -191,7 +203,7 @@ function entryFromHead(head) {
       indexed += 1;
     }
     let removed = 0;
-    for (const key of qeed.keys({ prefix, namespace })) {
+    for (const key of qeed.keys(keyOptions(prefix))) {
       if (!seen.has(key)) {
         dropEntry(key);
         removed += 1;
@@ -202,7 +214,7 @@ function entryFromHead(head) {
 
   index.stats = function stats(statsOptions = {}) {
     const prefix = listPrefix(statsOptions.prefix);
-    const keys = qeed.keys({ prefix, namespace });
+    const keys = qeed.keys(keyOptions(prefix));
     let bytes = 0;
     for (const key of keys) {
       const entry = readEntry(key);
