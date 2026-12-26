@@ -31,7 +31,13 @@ function createR2Qeed(options = {}) {
     qeed.delete(key, { namespace });
   }
 
-  function entryFromHead(head) {
+  function byteSize(body) {
+  if (typeof body === 'string') return Buffer.byteLength(body);
+  if (body && typeof body.byteLength === 'number') return body.byteLength;
+  return null;
+}
+
+function entryFromHead(head) {
     return {
       key: head.key,
       size: head.size,
@@ -62,8 +68,18 @@ function createR2Qeed(options = {}) {
   index.put = async function put(name, body, putOptions = {}) {
     const fullKey = r2.key(name);
     const stored = await r2.put(name, body, putOptions);
-    const head = await r2.head(name);
-    const entry = entryFromHead(head);
+    const head = await r2.head(name, { allowMissing: true });
+    const entry = head
+      ? entryFromHead(head)
+      : {
+        key: fullKey,
+        size: byteSize(body),
+        etag: stored.etag,
+        contentType: putOptions.contentType || null,
+        lastModified: null,
+        metadata: putOptions.metadata || {},
+        checkedAt: 0
+      };
     entry.key = fullKey;
     writeEntry(entry.key, entry);
     return { key: fullKey, etag: stored.etag, size: entry.size, contentType: entry.contentType };
@@ -73,7 +89,7 @@ function createR2Qeed(options = {}) {
     const fullKey = r2.key(name);
     const cached = readEntry(fullKey);
     if (cached && headOptions.fresh !== true && Date.now() - cached.checkedAt < headTtl) return cached;
-    const head = await r2.head(name, headOptions);
+    const head = await r2.head(name, { ...headOptions, allowMissing: headOptions.allowMissing !== false });
     if (!head) {
       dropEntry(fullKey);
       return null;
@@ -103,8 +119,10 @@ function createR2Qeed(options = {}) {
   index.copy = async function copy(from, to, copyOptions = {}) {
     const targetKey = r2.key(to);
     const copied = await r2.copy(from, to, copyOptions);
-    const head = await r2.head(to);
-    const entry = entryFromHead(head);
+    const head = await r2.head(to, { allowMissing: true });
+    const entry = head
+      ? entryFromHead(head)
+      : { key: targetKey, size: null, etag: copied.etag, contentType: null, lastModified: null, metadata: {}, checkedAt: 0 };
     entry.key = targetKey;
     writeEntry(entry.key, entry);
     return { key: targetKey, etag: copied.etag, size: entry.size };
@@ -115,8 +133,10 @@ function createR2Qeed(options = {}) {
     const targetKey = r2.key(to);
     const moved = await r2.move(from, to, moveOptions);
     dropEntry(sourceKey);
-    const head = await r2.head(to);
-    const entry = entryFromHead(head);
+    const head = await r2.head(to, { allowMissing: true });
+    const entry = head
+      ? entryFromHead(head)
+      : { key: targetKey, size: null, etag: moved.etag, contentType: null, lastModified: null, metadata: {}, checkedAt: 0 };
     entry.key = targetKey;
     writeEntry(entry.key, entry);
     return { from: sourceKey, to: targetKey, etag: moved.etag, size: entry.size };

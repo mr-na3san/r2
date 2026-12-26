@@ -49,6 +49,10 @@ const index = createR2Qeed({ r2, qeed, namespace: 'files', headTtl: 60000 });
 
 The index only knows about writes that go through it. Objects written straight to the bucket, by another service or by `r2` directly, are invisible to `list` and `head` until `sync()` runs. Run `sync()` after any external writer, or send all writes through the index.
 
+## Changes
+
+**0.1.4** - `head` on a missing object answers null instead of throwing, and a `put` whose head lags the upload records the values the write returned instead of failing after the object landed.
+
 ## License
 
 MIT
