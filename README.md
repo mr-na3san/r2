@@ -206,6 +206,10 @@ Objects written outside the index are invisible until `sync()` runs. That is the
 - No range reads, object tags or cross-bucket copy yet.
 - `get` returns a stream; there is no built-in resume for downloads.
 
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`, so no `@types` package is needed. `createR2` returns an `R2Client` with every option and result shape declared, including the two overloads that matter in practice: `get` with `{ asBuffer: true }` resolves to a `Buffer` and without it to a readable stream, and `head` with `{ allowMissing: true }` can resolve to `null`. `R2Error` is declared with its `code`, `status`, `requestId` and `retryable` fields.
+
 ## Tests
 
 ```bash

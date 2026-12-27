@@ -1,10 +1,12 @@
 {
   "name": "@na3san/r2",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cloudflare R2 client with zero dependencies: streaming, presigned URLs, resumable multipart uploads and stable error codes.",
   "main": "index.js",
+  "types": "index.d.ts",
   "files": [
     "index.js",
+    "index.d.ts",
     "lib",
     "README.md",
     "LICENSE"
