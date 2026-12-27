@@ -6,6 +6,8 @@ A Qeed-backed key index and metadata cache for [`@na3san/r2`](https://www.npmjs.
 npm install @na3san/r2 @na3san/qeed @na3san/r2-qeed
 ```
 
+Requires Node.js 22 or newer, because `@na3san/qeed` does.
+
 ```js
 const { createR2 } = require('@na3san/r2');
 const Qeed = require('@na3san/qeed');
@@ -50,6 +52,10 @@ const index = createR2Qeed({ r2, qeed, namespace: 'files', headTtl: 60000 });
 The index only knows about writes that go through it. Objects written straight to the bucket, by another service or by `r2` directly, are invisible to `list` and `head` until `sync()` runs. Run `sync()` after any external writer, or send all writes through the index.
 
 ## Changes
+
+**0.1.6** - packaging only, no code change. The `engines` field now says Node.js 22 or newer, which is what the required `@na3san/qeed` needs, and the README says so too.
+
+**0.1.5** - a failed `head` no longer fails a write that already landed: `put`, `copy` and `move` fall back to the values the write returned, and `list`, `sync` and `stats` pass a prefix only when there is one, so an index with no prefix reads the whole namespace instead of a prefix of the empty string.
 
 **0.1.4** - `head` on a missing object answers null instead of throwing, and a `put` whose head lags the upload records the values the write returned instead of failing after the object landed.
 
