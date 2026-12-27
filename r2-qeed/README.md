@@ -51,7 +51,13 @@ const index = createR2Qeed({ r2, qeed, namespace: 'files', headTtl: 60000 });
 
 The index only knows about writes that go through it. Objects written straight to the bucket, by another service or by `r2` directly, are invisible to `list` and `head` until `sync()` runs. Run `sync()` after any external writer, or send all writes through the index.
 
+## TypeScript
+
+The package ships its own declarations in `index.d.ts`: `createR2Qeed` takes `R2QeedOptions` and returns an `R2QeedIndex` typed through `put`, `get`, `head`, `refresh`, `delete`, `deleteMany`, `copy`, `move`, `list`, `sync` and `stats`. `@na3san/r2` ships no declarations of its own, so the client is described structurally by the `R2Client` interface here, which a client from `createR2` satisfies without a cast.
+
 ## Changes
+
+**0.1.7** - packaging only, no code change. The package ships its own TypeScript declarations and the manifest points at them with `types`.
 
 **0.1.6** - packaging only, no code change. The `engines` field now says Node.js 22 or newer, which is what the required `@na3san/qeed` needs, and the README says so too.
 

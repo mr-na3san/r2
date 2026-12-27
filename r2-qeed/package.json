@@ -1,10 +1,12 @@
 {
   "name": "@na3san/r2-qeed",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Qeed-backed key index and metadata cache for @na3san/r2.",
   "main": "index.js",
+  "types": "index.d.ts",
   "files": [
     "index.js",
+    "index.d.ts",
     "README.md",
     "LICENSE"
   ],
